@@ -827,7 +827,7 @@ d <- ggplot(summary_df, aes(x = factor(Year))) +
   labs(
     y = "DCM depth (m)",
     x = "Year",
-    title = "b   DCM Depth Median and Mean ± SE by Year"
+    title = "a   DCM Depth Median and Mean ± SE by Year"
   ) +
   theme_classic(base_size = 13) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
