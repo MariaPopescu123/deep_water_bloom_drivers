@@ -4,12 +4,12 @@
 # 3) summarizes statistics for reporting
 #
 # Inputs:
-# - CSVs/full_data.csv (created by 09_join_all_frames.R)
+# - CSVs/full_data.csv (created by 10_join_all_frames.R)
 # - variable_labels object (created in 01_DataDownload.R)
 # Output figures will be written to: Figs/correlations/
 
 if (!exists("variable_labels", inherits = TRUE)) {
-  stop("variable_labels is missing. Run 01_DataDownload.R before 10_Choosing_variables_correlation_matrix.R.")
+  stop("variable_labels is missing. Run 01_DataDownload.R before 11_Choosing_variables_correlation_matrix.R.")
 }
 
 
@@ -103,7 +103,7 @@ plot_correlation_matrix <- function(df, file_name, cutoff = 0.6,
 full_data <- full_data|>
   select(
     "Date", "WaterLevel_m", "DCM_depth", "max_conc",
-     "PZ","PZ_prop","thermocline_depth", "schmidt_stability",
+     "PZ","PZ_prop","thermocline_depth", "schmidt_stability", "log_wedderburn",
     "surface_temp", "temp_at_DCM",
      "N_at_DCM", "depth_SRP_ugL_max", "SRP_ugL_at_DCM",
     "depth_NH4_ugL_max", "NH4_ugL_at_DCM", "depth_NO3NO2_ugL_max", "NO3NO2_ugL_at_DCM",
