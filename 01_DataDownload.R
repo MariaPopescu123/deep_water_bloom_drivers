@@ -48,50 +48,62 @@ source("Functions/find_depths.R")
 #### Loading Data  #### 
 #Note! This will take a while as some of these files are quite large.
 
+EDI_ACCESS_KEY <- "hIiBfCYO783ibz3gCxNOicW5vMc"
+#Note! This EDI access key has been provided for this repository, but is set to expire 07-01-2027
+#to create a new access key for accessing EDI data please visit https://edirepository.org/user-guides/iam#working-with-api-access-keys
+
+# Builds an EDI data download URL and appends the access key, so the key only
+# needs to be changed in one place above.
+edi_url <- function(entity_id) {
+  paste0("https://pasta.lternet.edu/package/data/eml/", entity_id,
+         "?key=", EDI_ACCESS_KEY)
+}
+
+
 #Updated to include 2024
 #waterlevel data using the pressure sensor (platform data) https://portal.edirepository.org/nis/codeGeneration?packageId=edi.725.5&statisticalFileType=r
 #BVR water level from the staff gauge and converted to reservoir depth
 
-wtrlvl <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/725/4/43476abff348c81ef37f5803986ee6e1?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+wtrlvl <- read_csv(edi_url("edi/725/4/43476abff348c81ef37f5803986ee6e1"))
 write.csv(wtrlvl, "CSVs/wtrlvl.csv", row.names = FALSE)
 
 #water level data for years post-2020 using pressure sensors
-BVRplatform <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/725/5/f649de0e8a468922b40dcfa34285055e?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+BVRplatform <- read_csv(edi_url("edi/725/5/f649de0e8a468922b40dcfa34285055e"))
 write.csv(BVRplatform, "CSVs/BVRplatform.csv", row.names = FALSE)
 
 #ctd data https://portal.edirepository.org/nis/codeGeneration?packageId=edi.200.15&statisticalFileType=r
 #updated 2025
-CTD <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/200/15/9d741c9cced69cfd609c473ada2812b1?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+CTD <- read_csv(edi_url("edi/200/15/9d741c9cced69cfd609c473ada2812b1"))
 write.csv(CTD, "CSVs/CTD.csv", row.names = FALSE)
 
 #flora data https://portal.edirepository.org/nis/mapbrowse?packageid=edi.272.10
 #published 2026
-phytos_df <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/272/10/6d7576cc758ca378fe004ad0ac9eed85?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+phytos_df <- read_csv(edi_url("edi/272/10/6d7576cc758ca378fe004ad0ac9eed85"))
 write.csv(phytos_df, "CSVs/phytos_df.csv", row.names = FALSE)
 
 # metals data https://portal.edirepository.org/nis/codeGeneration?packageId=edi.455.9&statisticalFileType=r
 #updated 2025
-metalsdf <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/455/9/9a072c4e4af39f96f60954fc4f7d8be5?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+metalsdf <- read_csv(edi_url("edi/455/9/9a072c4e4af39f96f60954fc4f7d8be5"))
 write.csv(metalsdf, "CSVs/metalsdf.csv", row.names = FALSE)
 
 #secchi data https://portal.edirepository.org/nis/mapbrowse?scope=edi&identifier=198&revision=13
 #updated 2025
-secchiframe <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/198/13/3ee0ddb9f2183ad4d8c955d50d1b8fba?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+secchiframe <- read_csv(edi_url("edi/198/13/3ee0ddb9f2183ad4d8c955d50d1b8fba"))
 write.csv(secchiframe, "CSVs/secchiframe.csv", row.names = FALSE)
 
 #ysi https://portal.edirepository.org/nis/mapbrowse?scope=edi&identifier=198&revision=13
 #updated 2025
-ysi_profiles <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/198/13/e50a50d062ee73f4d85e4f20b360ce4f?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+ysi_profiles <- read_csv(edi_url("edi/198/13/e50a50d062ee73f4d85e4f20b360ce4f"))
 write.csv(ysi_profiles, "CSVs/ysi_profiles.csv", row.names = FALSE)
 
 ##chemistry: https://portal.edirepository.org/nis/codeGeneration?packageId=edi.199.13&statisticalFileType=r
 #updated 2025
-chemistry <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/199/13/3f09a3d23b7b5dd32ed7d28e9bc1b081?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+chemistry <- read_csv(edi_url("edi/199/13/3f09a3d23b7b5dd32ed7d28e9bc1b081"))
 write.csv(chemistry, "CSVs/chemistry.csv", row.names = FALSE)
 
 #meteorological data from FCR https://portal.edirepository.org/nis/codeGeneration?packageId=edi.389.10&statisticalFileType=r
 options(timeout = 9999999)
-metdata <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/389/10/d3f3d2fa40c41fdcd505ae49b2fdcf8b?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+metdata <- read_csv(edi_url("edi/389/10/d3f3d2fa40c41fdcd505ae49b2fdcf8b"))
 EDImetC <- metdata %>%
   select(
     Reservoir,
@@ -108,7 +120,7 @@ write.csv(EDImetC, "CSVs/EDImetC.csv", row.names = FALSE)
 
 
 #bathymetry data for BVR https://portal.edirepository.org/nis/metadataviewer?packageid=edi.1254.1
-bath <- read_csv("https://pasta.lternet.edu/package/data/eml/edi/1254/1/f7fa2a06e1229ee75ea39eb586577184?key=hIiBfCYO783ibz3gCxNOicW5vMc")
+bath <- read_csv(edi_url("edi/1254/1/f7fa2a06e1229ee75ea39eb586577184"))
 bath<- bath|>
   filter(Reservoir == "BVR")
 
