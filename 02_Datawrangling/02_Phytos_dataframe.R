@@ -5,7 +5,7 @@
 # 2. plots cast profiles for QAQC purposes to remove erroneous casts
 # 3. Calculate DCM depth and magnitude
 # 4. visualizes DCM metrics to ensure quality
-# 5. reproduces boxplots for Figure 5
+# 5. reproduces boxplots for Figure 4
 # 6. creates the final_phytos dataframe that will be used for RF analysis
 # 7. performs a Kruskal Wallis test for Figure S8
 # 8. calculates and plots phytoplankton statistics for Figure S7
@@ -663,7 +663,14 @@ sig_grid_upper_fn <- function(data, response_col, title_label, year_min = 2015) 
   # Kruskal–Wallis
   fml <- as.formula(paste(response_col, "~ Year"))
   kw <- kruskal.test(fml, data = df)
-  
+
+  # Kruskal–Wallis effect sizes: epsilon² = H / (n - 1); eta² = (H - k + 1) / (n - k)
+  n_kw <- sum(complete.cases(df[[response_col]], df$Year))  # same observations kruskal.test uses
+  cat(sprintf("%s: H = %.2f, df = %d, n = %d, p = %.3g, epsilon2 = %.3f, eta2 = %.3f\n",
+              response_col, kw$statistic, kw$parameter, n_kw, kw$p.value,
+              kw$statistic / (n_kw - 1),
+              (kw$statistic - kw$parameter) / (n_kw - kw$parameter - 1)))
+
   # Pairwise Wilcoxon (BH)
   resp_vec <- df[[response_col]]
   pw <- pairwise.wilcox.test(resp_vec, df$Year, p.adjust.method = "BH", exact = FALSE)
