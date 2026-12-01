@@ -16,6 +16,8 @@ This repository includes all workflows needed to reproduce the analyses and figu
 
 3.  Run `03_Machine_learning/RF_and_SHAP.R`
 
+4.  (Optional) Run `03_Machine_learning/RF_and_SHAP_with_W.R` to fit the same models with the Wedderburn number added as a predictor (Supporting Information Figure S11).
+
 All outputs are written to the `CSVs/` (data products) and `Figs/` (figures) directories. These directories are created automatically by `01_DataDownload.R` if they do not already exist.
 
 ### Where figures are saved
@@ -23,7 +25,7 @@ All outputs are written to the `CSVs/` (data products) and `Figs/` (figures) dir
 Figures are organized into subfolders of `Figs/` by purpose:
 
 - **`Figs/Main Manuscript/`** — the final, curated figures used in the manuscript (`Figure2.png`–`Figure7.png`). Figure 1 is a conceptual/site figure made outside this repository.
-- **`Figs/Supporting Information/`** — the final, curated figures used in the Supporting Information (`Figure S1.png`–`Figure S10.png`, including `Figure S6a.png` and `Figure S6b.png`).
+- **`Figs/Supporting Information/`** — the final, curated figures used in the Supporting Information (`Figure S1.png`–`Figure S11.png`, including `Figure S6a.png` and `Figure S6b.png`, plus `Table S2.png`).
 - **All other `Figs/` subfolders** (e.g. `Phytos_viz/`, `Data_availability/`, `correlations/`, `Thermocline/`, `metdata/`, `MachineLearning/`, `Daily_interp_Casts/`, `Daily_interp_Casts_postinterp/`, `raw_flora_casts/`, `raw_flora_casts_with_DCM/`) — working and diagnostic figures generated along the way. Several of the manuscript and Supporting Information figures are also saved to one of these working folders in addition to the curated `Main Manuscript/` or `Supporting Information/` folder.
 
 The per-script descriptions below list which figures each script produces and where they are written.
@@ -32,7 +34,7 @@ The per-script descriptions below list which figures each script produces and wh
 
 - The workflow requires scripts to run in order in the same R session.
 - `02_Datawrangling/02_Phytos_dataframe.R` creates `frame_dates.csv` and `final_phytos.csv`, which are required by later scripts.
-- `02_Datawrangling/04_photic_temp_thermo.R` creates `temp_depths_interp` in memory, which is used by `05_buoyancy_freq.R` and `07_schmidt_stability.R`.
+- `02_Datawrangling/04_photic_temp_thermo.R` creates `temp_depths_interp` in memory, which is used by `05_buoyancy_freq.R`, `07_schmidt_stability.R`, and `09_wedderburn.R`.
 - If you run scripts independently (instead of sequentially), some objects must be loaded manually first.
 - `00_run_all.R` can be used to source the data-wrangling scripts in order after running `01_DataDownload.R`.
 
@@ -66,7 +68,7 @@ Generates a time-series plot colored by year, saves a cleaned CSV, and computes 
 #### `02_Phytos_dataframe.R`
 
 Cleans and filters FluoroProbe phytoplankton depth profiles (casts), removes questionable casts, and computes deep chlorophyll maximum (DCM) metrics (peak depth and peak concentration) for each cast and week.\
-Produces QC plots, annual boxplots and summaries, pairwise year-to-year significance tests, and exports weekly-aggregated DCM depth and magnitude datasets for downstream analyses (e.g., random forest modeling).
+Produces QC plots, annual boxplots and summaries, Kruskal–Wallis tests with effect sizes (ε² and η², printed to the console) and pairwise year-to-year significance tests, and exports weekly-aggregated DCM depth and magnitude datasets for downstream analyses (e.g., random forest modeling).
 
 *Figures:*
 - **Manuscript Figure 4** (paneled DCM depth/magnitude boxplots) → `Figs/Main Manuscript/Figure4.png` (also `Figs/Phytos_viz/boxplots_paneled.png`).
@@ -80,7 +82,8 @@ Produces QC plots, annual boxplots and summaries, pairwise year-to-year signific
 #### `03_Phytos_heatmaps_profiles.R`
 
 Generates depth–time heatmaps of phytoplankton concentration for Beaverdam Reservoir (2015–2024), masking values below the water level and standardizing color scales across years.\
-Identifies the day of peak phytoplankton concentration each year and produces profile plots showing full FluoroProbe casts (by algal group and total) for those maximum-bloom events.
+Identifies the day of peak phytoplankton concentration each year and produces profile plots showing full FluoroProbe casts (by algal group and total) for those maximum-bloom events.\
+Also prints surface (0–5 m) vs. DCM (5.5–7 m) statistics for the 2023-07-17 profile shown in Figure 3 (console output only).
 
 *Figures:*
 - **Manuscript Figure 2** (depth–time phytoplankton heatmaps) → `Figs/Main Manuscript/Figure2.png` (also `Figs/Phytos_viz/final_phytos_heatmap_plot.png`).
@@ -127,15 +130,23 @@ This script merges EDI and NLDAS meteorological datasets for Beaverdam Reservoir
 
 *Data:* `CSVs/EDImet0.csv`, `CSVs/full_met.csv`, `CSVs/final_metdata.csv`.
 
-#### `09_join_all_frames.R`
+#### `09_wedderburn.R`
 
-This code joins all the previously processed weekly datasets — phytoplankton, photic/thermal profiles, buoyancy, nutrient and metals chemistry, Schmidt stability, and meteorology — into a single full_weekly_data dataframe. It then cleans and renames key variables, organizes lagged meteorological variables, filters the time series to be just  2015–2024, and exports the complete weekly dataset. Finally, it calculates summary statistics for high phytoplankton concentrations (max_conc \> 20), including the median, standard deviation, ±1 SD, and sample size, both for concentration and DCM depth.
+Calculates the daily Wedderburn number for BVR (rLakeAnalyzer) from each day's temperature profile, the thermocline depth from `04_photic_temp_thermo.R`, and same-day wind stress (1-min FCR met data, falling back to the downscaled NLDAS daily mean when unavailable). The log10 Wedderburn number (`log_wedderburn`) is joined into `full_data` and used as an additional predictor in `RF_and_SHAP_with_W.R`.
+
+*Figures:* working/diagnostic only — seasonal log10 Wedderburn number by year (displayed, not saved).
+
+*Data:* `CSVs/final_wedderburn.csv`.
+
+#### `10_join_all_frames.R`
+
+This code joins all the previously processed weekly datasets — phytoplankton, photic/thermal profiles, buoyancy, nutrient and metals chemistry, Schmidt stability, Wedderburn number, and meteorology — into a single full_weekly_data dataframe. It then cleans and renames key variables, organizes lagged meteorological variables, filters the time series to be just  2015–2024, and exports the complete weekly dataset. Finally, it calculates summary statistics for high phytoplankton concentrations (max_conc \> 20), including the median, standard deviation, ±1 SD, and sample size, both for concentration and DCM depth.
 
 *Figures:* none.
 
 *Data:* `CSVs/full_data.csv`.
 
-#### `10_Choosing_variables_correlation_matrix.R`
+#### `11_Choosing_variables_correlation_matrix.R`
 
 This code creates correlation heatmaps for different groups of weekly variables from full_weekly_data. It also creates the pretty labels used for the remaining figures.
 
@@ -143,7 +154,7 @@ This code creates correlation heatmaps for different groups of weekly variables 
 - **Supporting Information Figure S5** (full correlation matrix) → `Figs/Supporting Information/Figure S5.png` (also `Figs/correlations/full_corr_Matrix.png`).
 - Working figures: thermal variable pairing table → `Figs/correlations/thermal_pairing_table.png`.
 
-#### `11_Visualize_final_chosen_variables.R`
+#### `12_Visualize_final_chosen_variables.R`
 
 This code produces a seasonal overview of the chosen environmental and depth-related variables with a custom DOY window (133-285, roughly May-October).
 
@@ -155,7 +166,7 @@ This code produces a seasonal overview of the chosen environmental and depth-rel
 
 ### `03_Machine_learning/`
 
-This folder contains a script for running the random forest model with Shapley Additive Explanations (SHAP).
+This folder contains the scripts for running the random forest models with Shapley Additive Explanations (SHAP).
 
 #### `RF_and_SHAP.R`
 
@@ -168,6 +179,15 @@ This code uses random forest models to predict two metrics of phytoplankton vert
 - **Supporting Information Figure S6a/S6b** (jackknife robustness heatmaps for the depth and magnitude models) → `Figs/Supporting Information/Figure S6a.png` and `Figure S6b.png` (also `Figs/MachineLearning/Depth/Jackknife_Heatmap_over20.png` and `Figs/MachineLearning/Magnitude/MagnitudeJackknife_Heatmap.png`).
 - **Supporting Information Figure S9** (SHAP-vs-value panels for *all* depth predictors) → `Figs/Supporting Information/Figure S9.png`.
 - **Supporting Information Figure S10** (SHAP-vs-value panels for *all* magnitude predictors) → `Figs/Supporting Information/Figure S10.png`.
+- **Supporting Information Table S2** (run-to-run variation in SHAP values across Monte Carlo simulation counts, nsim = 25–400) → `Figs/Supporting Information/Table S2.png` (supporting CSVs in `Figs/Reviewer_C7/`).
+
+#### `RF_and_SHAP_with_W.R`
+
+The same random forest + SHAP models as `RF_and_SHAP.R` (same responses, data filtering, and tuning), but run with the log10 Wedderburn number (`log_wedderburn`) added as a predictor to both the DCM depth and DCM magnitude models. Run it after `RF_and_SHAP.R` in the same R session. All of its outputs and in-memory objects have `_with_W`/`_W` names, so it does not overwrite anything produced by `RF_and_SHAP.R` or any other script.
+
+*Figures:*
+- **Supporting Information Figure S11** (with-Wedderburn version of manuscript Figure 5: paneled variable importance and SHAP distributions for the depth and magnitude models) → `Figs/Supporting Information/Figure S11.png` (also `Figs/MachineLearning/FigS11_FinalCombined_Depth_Magnitude_RF_with_W.png`).
+- Working figures: with-Wedderburn jackknife robustness heatmaps → `Figs/with_W/Jackknife_Depth_with_W.png` and `Figs/with_W/Jackknife_Magnitude_with_W.png` (also `Figs/MachineLearning/Depth_with_W/` and `Figs/MachineLearning/Magnitude_with_W/`).
 
 ### `Functions/`
 
