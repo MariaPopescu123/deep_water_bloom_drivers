@@ -396,14 +396,33 @@ colnames(s2_body) <- c("Monte Carlo\nsimulations (nsim)", "Relative\ncomputing t
                        "DCM depth\nmodel", "DCM magnitude\nmodel")
 
 s2_row100 <- which(table_r1$nsim == 100)   # nsim used in the paper: bold + shaded
-s2_theme <- gridExtra::ttheme_minimal(
-  core = list(fg_params = list(fontsize = 10, hjust = 0.5, x = 0.5,
-                               fontface = ifelse(seq_len(nrow(s2_body)) == s2_row100, "bold", "plain")),
-              bg_params = list(fill = ifelse(seq_len(nrow(s2_body)) == s2_row100, "grey92", "white"), col = NA),
-              padding = unit(c(4, 3.2), "mm")),
-  colhead = list(fg_params = list(fontsize = 10, fontface = "bold", hjust = 0.5, x = 0.5),
-                 padding = unit(c(4, 3.2), "mm"))
-)
+  # Apply Times New Roman font to table body and column headers
+  s2_theme <- gridExtra::ttheme_minimal(
+    core = list(
+      fg_params = list(
+        fontsize = 10,
+        hjust = 0.5,
+        x = 0.5,
+        fontface = ifelse(seq_len(nrow(s2_body)) == s2_row100, "bold", "plain"),
+        fontfamily = "Times"
+      ),
+      bg_params = list(
+        fill = ifelse(seq_len(nrow(s2_body)) == s2_row100, "grey92", "white"),
+        col = NA
+      ),
+      padding = unit(c(4, 3.2), "mm")
+    ),
+    colhead = list(
+      fg_params = list(
+        fontsize = 10,
+        fontface = "bold",
+        hjust = 0.5,
+        x = 0.5,
+        fontfamily = "Times"
+      ),
+      padding = unit(c(4, 3.2), "mm")
+    )
+  )
 s2_tbl <- gridExtra::tableGrob(s2_body, rows = NULL, theme = s2_theme)
 s2_W <- 7                                             # table width (in), equal columns
 s2_tbl$widths <- unit(rep(s2_W / 4, 4), "in")
