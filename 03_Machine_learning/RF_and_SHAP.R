@@ -396,33 +396,20 @@ colnames(s2_body) <- c("Monte Carlo\nsimulations (nsim)", "Relative\ncomputing t
                        "DCM depth\nmodel", "DCM magnitude\nmodel")
 
 s2_row100 <- which(table_r1$nsim == 100)   # nsim used in the paper: bold + shaded
-  # Apply Times New Roman font to table body and column headers
-  s2_theme <- gridExtra::ttheme_minimal(
-    core = list(
-      fg_params = list(
-        fontsize = 10,
-        hjust = 0.5,
-        x = 0.5,
-        fontface = ifelse(seq_len(nrow(s2_body)) == s2_row100, "bold", "plain"),
-        fontfamily = "Times"
-      ),
-      bg_params = list(
-        fill = ifelse(seq_len(nrow(s2_body)) == s2_row100, "grey92", "white"),
-        col = NA
-      ),
-      padding = unit(c(4, 3.2), "mm")
-    ),
-    colhead = list(
-      fg_params = list(
-        fontsize = 10,
-        fontface = "bold",
-        hjust = 0.5,
-        x = 0.5,
-        fontfamily = "Times"
-      ),
-      padding = unit(c(4, 3.2), "mm")
-    )
-  )
+
+# Times New Roman throughout. Use `fontfamily` (not `family`) and the full family
+# name: on macOS "Times" resolves to Apple's Times rather than Times New Roman.
+s2_font <- "Times New Roman"
+s2_theme <- gridExtra::ttheme_minimal(
+  core = list(fg_params = list(fontsize = 10, hjust = 0.5, x = 0.5,
+                               fontface = ifelse(seq_len(nrow(s2_body)) == s2_row100, "bold", "plain"),
+                               fontfamily = s2_font),
+              bg_params = list(fill = ifelse(seq_len(nrow(s2_body)) == s2_row100, "grey92", "white"), col = NA),
+              padding = unit(c(4, 3.2), "mm")),
+  colhead = list(fg_params = list(fontsize = 10, fontface = "bold", hjust = 0.5, x = 0.5,
+                                  fontfamily = s2_font),
+                 padding = unit(c(4, 3.2), "mm"))
+)
 s2_tbl <- gridExtra::tableGrob(s2_body, rows = NULL, theme = s2_theme)
 s2_W <- 7                                             # table width (in), equal columns
 s2_tbl$widths <- unit(rep(s2_W / 4, 4), "in")
@@ -431,7 +418,8 @@ s2_tbl$widths <- unit(rep(s2_W / 4, 4), "in")
 s2_tbl <- gtable::gtable_add_rows(s2_tbl, unit(11, "mm"), pos = 0)
 s2_tbl <- gtable::gtable_add_grob(
   s2_tbl, grid::textGrob("Run-to-run variation in SHAP values\nmedian (maximum)",
-                         gp = grid::gpar(fontsize = 10, fontface = "bold", lineheight = 1.1)),
+                         gp = grid::gpar(fontsize = 10, fontface = "bold", fontfamily = s2_font,
+                                         lineheight = 1.1)),
   t = 1, l = 3, r = 4, clip = "off")
 s2_rule <- function(y, lwd) grid::segmentsGrob(0, y, 1, y, gp = grid::gpar(lwd = lwd))
 s2_tbl <- gtable::gtable_add_grob(s2_tbl, s2_rule(1, 2),   t = 1, l = 1, r = ncol(s2_tbl), name = "top_rule")
