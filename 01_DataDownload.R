@@ -73,7 +73,8 @@ write.csv(BVRplatform, "CSVs/BVRplatform.csv", row.names = FALSE)
 
 #ctd data https://portal.edirepository.org/nis/codeGeneration?packageId=edi.200.15&statisticalFileType=r
 #updated 2025
-CTD <- read_csv(edi_url("edi/200/15/9d741c9cced69cfd609c473ada2812b1"))
+CTD <- read_csv(edi_url("edi/200/15/9d741c9cced69cfd609c473ada2812b1"))|>
+  filter(Reservoir == "BVR")
 write.csv(CTD, "CSVs/CTD.csv", row.names = FALSE)
 
 #flora data https://portal.edirepository.org/nis/mapbrowse?packageid=edi.272.10
